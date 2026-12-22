@@ -14,11 +14,7 @@ use Pretty.Doc.Doc.*
 -- A prefix and a suffix around a block's body, and whether what they
 -- enclose is nested.
 @pub
-record Affixes a = {
-  affixPrefix : Doc a,
-  affixSuffix : Doc a,
-  affixNest : Bool
-  }
+record Affixes a = { affixPrefix : Doc a, affixSuffix : Doc a, affixNest : Bool }
 
 @pub
 affixes : {a : Type} -> Doc a -> Doc a -> Affixes a
@@ -31,10 +27,7 @@ nested x = { x | affixNest = True }
 
 -- A body and the affixes around it, outermost first.
 @pub
-record BlockDoc a = {
-  blockAffixes : Vector (Affixes a),
-  blockBody : Doc a
-  }
+record BlockDoc a = { blockAffixes : Vector (Affixes a), blockBody : Doc a }
 
 @pub
 block : {a : Type} -> Vector (Affixes a) -> Doc a -> BlockDoc a
