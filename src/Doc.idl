@@ -20,20 +20,18 @@ use UnicodeWidth (width)
 @pub
 data Doc a
   = Empty
-    | Append (Doc a) (Doc a)
-    | Group (Doc a)
-    | FlatAlt (Doc a) (Doc a)
-    | Nest Int (Doc a)
-    | Hardline
-    | RenderLen Int String
-    | Text String
-    | Annotated a (Doc a)
-    | Union (Doc a) (Doc a)
-    | Column (Int
-    -> Doc a)
-    | Nesting (Int
-    -> Doc a)
-    | Fail
+  | Append (Doc a) (Doc a)
+  | Group (Doc a)
+  | FlatAlt (Doc a) (Doc a)
+  | Nest Int (Doc a)
+  | Hardline
+  | RenderLen Int String
+  | Text String
+  | Annotated a (Doc a)
+  | Union (Doc a) (Doc a)
+  | Column (Int -> Doc a)
+  | Nesting (Int -> Doc a)
+  | Fail
 
 -- The empty document.
 @pub

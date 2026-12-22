@@ -32,7 +32,7 @@ record State a = {
   sLevels : List Int,
   sLevelCount : Int,
   sOut : Vector (Chunk a)
-  }
+}
 
 push : {a : Type} -> Int -> Mode -> Doc a -> State a -> State a
 push ind mode d s = { s | sStack = (ind, mode, d) :: s.sStack, sSize = s.sSize + 1 }
@@ -269,7 +269,7 @@ renderChunks width d =
         sLevels = Nil,
         sLevelCount = 0,
         sOut = V.empty
-        }
+      }
   in case bestFrom 0 True start of
     (Just _, s) -> Ok (merged s.sOut)
     (Nothing, _) -> Err "Document failed to render"
