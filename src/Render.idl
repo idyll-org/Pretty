@@ -57,7 +57,9 @@ emit chunk s = { s | sOut = V.pushBack s.sOut chunk }
 
 @terminating
 spaceString : Int -> String -> String
-spaceString n acc = if n <= 0 then acc else spaceString (n - 1) (acc ++ " ")
+spaceString n acc
+  | n <= 0 = acc
+  | otherwise = spaceString (n - 1) (acc ++ " ")
 
 newline : {a : Type} -> Int -> State a -> State a
 newline ind s = { (emit (Chunk.Write ("\n" ++ spaceString ind "")) s) | sPos = ind }
@@ -138,10 +140,10 @@ fitting d pos ind s = fitDoc d Nil s.sStack Mode.Flat pos ind s.sWidth
 
 @terminating
 dropTop : {a : Type} -> Int -> List a -> List a
-dropTop n xs =
-  if n <= 0
-    then xs
-    else case xs of
+dropTop n xs
+  | n <= 0 = xs
+  | otherwise =
+    case xs of
       _ :: rest -> dropTop (n - 1) rest
       Nil -> Nil
 
@@ -167,10 +169,10 @@ wrote len t fits s =
 -- failed.
 @terminating
 bestFrom : {a : Type} -> Int -> Bool -> State a -> (Maybe Bool, State a)
-bestFrom top fits s =
-  if top >= s.sSize
-    then (Just fits, s)
-    else case s.sStack of
+bestFrom top fits s
+  | top >= s.sSize = (Just fits, s)
+  | otherwise =
+    case s.sStack of
       cmd :: rest ->
         case runCommand cmd fits { s | sStack = rest, sSize = s.sSize - 1 } of
           (Just fits2, s2) -> bestFrom top fits2 (closeLevels s2)

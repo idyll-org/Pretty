@@ -24,7 +24,9 @@ digit s i = Std.Maybe.withDefault 0 (S.byteAt s i) - 48
 
 @terminating
 numFrom : String -> Int -> Int -> Int -> Int -> Int
-numFrom s i n k acc = if k >= n then acc else numFrom s i n (k + 1) (acc * 64 + digit s (i + k))
+numFrom s i n k acc
+  | k >= n = acc
+  | otherwise = numFrom s i n (k + 1) (acc * 64 + digit s (i + k))
 
 -- A base-64 number of `n` digits at `i`, and where the next field starts.
 num : String -> Int -> Int -> (Int, Int)
@@ -33,7 +35,9 @@ num s i n = (numFrom s i n 0 0, i + n)
 -- Half the range of `n` digits: the offset of a signed number.
 @terminating
 half : Int -> Int
-half n = if n <= 0 then 1 else 64 * half (n - 1)
+half n
+  | n <= 0 = 1
+  | otherwise = 64 * half (n - 1)
 
 signedNum : String -> Int -> Int -> (Int, Int)
 signedNum s i n = case num s i n of (v, next) -> (v - half n / 2, next)
@@ -47,8 +51,9 @@ flag s i = case num s i 1 of (n, next) -> (n == 1, next)
 
 @terminating
 timesFrom : {b : Type} -> Int -> Int -> Int -> b -> (Int -> b -> (b, Int)) -> (b, Int)
-timesFrom n k at acc f =
-  if k >= n then (acc, at) else case f at acc of (acc2, next) -> timesFrom n (k + 1) next acc2 f
+timesFrom n k at acc f
+  | k >= n = (acc, at)
+  | otherwise = case f at acc of (acc2, next) -> timesFrom n (k + 1) next acc2 f
 
 -- Runs `f` `n` times from `i`, threading `acc` through.
 times : {b : Type} -> Int -> Int -> b -> (Int -> b -> (b, Int)) -> (b, Int)
@@ -226,10 +231,10 @@ check
   -> Int
   -> Vector (Int, Renderings, Renderings)
   -> (Int, Vector (Int, Renderings, Renderings))
-check s i n bad =
-  if i >= stringByteLength s
-    then (n, bad)
-    else case runCase s i of
+check s i n bad
+  | i >= stringByteLength s = (n, bad)
+  | otherwise =
+    case runCase s i of
       ((want, got), next) ->
         check s next (n + 1) (if want == got then bad else V.pushBack bad (n, want, got))
 
