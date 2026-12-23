@@ -55,8 +55,10 @@ space = Doc.Text " "
 
 @terminating
 asciiFrom : String -> Int -> Int -> Bool
-asciiFrom s n i =
-  if i >= n then True else if stringByteAt s i < 128 then asciiFrom s n (i + 1) else False
+asciiFrom s n i
+  | i >= n = True
+  | stringByteAt s i < 128 = asciiFrom s n (i + 1)
+  | otherwise = False
 
 isAscii : String -> Bool
 isAscii s = asciiFrom s (stringByteLength s) 0
@@ -65,8 +67,10 @@ isAscii s = asciiFrom s (stringByteLength s) 0
 -- measured in the columns it takes.
 @pub
 text : {a : Type} -> String -> Doc a
-text s =
-  if S.isEmpty s then Doc.Empty else if isAscii s then Doc.Text s else Doc.RenderLen (width s) s
+text s
+  | S.isEmpty s = Doc.Empty
+  | isAscii s = Doc.Text s
+  | otherwise = Doc.RenderLen (width s) s
 
 -- A value as text: the crate's `as_string`.
 @pub
@@ -179,12 +183,11 @@ isWhitespace c =
 
 @terminating
 splitFrom : Array Char -> Int -> Int -> Int -> Vector String -> Vector String
-splitFrom cs n i start acc =
-  if i >= n
-    then V.pushBack acc (charsToString (arraySlice cs start n))
-    else if isWhitespace (arrayGetOr ' ' cs i)
-      then splitFrom cs n (i + 1) (i + 1) (V.pushBack acc (charsToString (arraySlice cs start i)))
-      else splitFrom cs n (i + 1) start acc
+splitFrom cs n i start acc
+  | i >= n = V.pushBack acc (charsToString (arraySlice cs start n))
+  | isWhitespace (arrayGetOr ' ' cs i) =
+    splitFrom cs n (i + 1) (i + 1) (V.pushBack acc (charsToString (arraySlice cs start i)))
+  | otherwise = splitFrom cs n (i + 1) start acc
 
 -- `s` split at each whitespace character, as Rust's
 -- `str::split(char::is_whitespace)`: runs of whitespace leave empty pieces.
@@ -210,16 +213,16 @@ hang adjust d = align (nest adjust d)
 
 @terminating
 spaceString : Int -> String -> String
-spaceString n acc = if n <= 0 then acc else spaceString (n - 1) (acc ++ " ")
+spaceString n acc
+  | n <= 0 = acc
+  | otherwise = spaceString (n - 1) (acc ++ " ")
 
 @terminating
 spacesFrom : {a : Type} -> Int -> Doc a -> Doc a
-spacesFrom remaining acc =
-  if remaining <= 0
-    then acc
-    else let
-      n = min 100 remaining
-    in spacesFrom (remaining - n) (append acc (text (spaceString n "")))
+spacesFrom remaining acc
+  | remaining <= 0 = acc
+  | otherwise =
+    let n = min 100 remaining in spacesFrom (remaining - n) (append acc (text (spaceString n "")))
 
 -- `adjust` spaces, as the crate writes them: text of at most 100 at a time.
 spaces : {a : Type} -> Int -> Doc a
