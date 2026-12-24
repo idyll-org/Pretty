@@ -101,19 +101,17 @@ readDocOnto s at acc = let d = readDoc s at in (V.pushBack acc (fst d), snd d)
 @terminating
 readTwo : String -> Int -> (Doc Int -> Doc Int -> Doc Int) -> (Doc Int, Int)
 readTwo s i f =
-  let
-    a = readDoc s i
-    b = readDoc s (snd a)
+  let a = readDoc s i
+      b = readDoc s (snd a)
   in (f (fst a) (fst b), snd b)
 
 @terminating
 readAffixes : String -> Int -> (Affixes Int, Int)
 readAffixes s i =
-  let
-    prefix = readDoc s i
-    suffix = readDoc s (snd prefix)
-    isNested = flag s (snd suffix)
-    a = affixes (fst prefix) (fst suffix)
+  let prefix = readDoc s i
+      suffix = readDoc s (snd prefix)
+      isNested = flag s (snd suffix)
+      a = affixes (fst prefix) (fst suffix)
   in (if fst isNested then nested a else a, snd isNested)
 
 @terminating
@@ -124,9 +122,8 @@ readAffixesOnto s p acc = let a = readAffixes s p in (V.pushBack acc (fst a), sn
 @terminating
 readDoc : String -> Int -> (Doc Int, Int)
 readDoc s i =
-  let
-    tag = num s i 1
-    at = snd tag
+  let tag = num s i 1
+      at = snd tag
   in case fst tag of
     1 -> mapFst text (str s at)
     9 -> readTwo s at append
@@ -139,42 +136,36 @@ readDoc s i =
     16 -> let k = signedNum s at 2 in mapFst (hang (fst k)) (readDoc s (snd k))
     17 -> let k = num s at 2 in mapFst (indent (fst k)) (readDoc s (snd k))
     18 ->
-      let
-        kind = num s at 1
-        k = signedNum s (snd kind) 2
+      let kind = num s at 1
+          k = signedNum s (snd kind) 2
       in readTwo s (snd k) (\a b -> widthOf (\w -> apply (fst kind) (fst k) b w) a)
     19 -> let which = num s at 1 in mapFst (quoting (fst which)) (readDoc s (snd which))
     20 -> let d = readDoc s at in readTwo s (snd d) (\before after -> enclose before after (fst d))
     21 -> let n = num s at 1 in mapFst concat (readDocs s (fst n) (snd n))
     22 ->
-      let
-        n = num s at 1
-        docs = readDocs s (fst n) (snd n)
+      let n = num s at 1
+          docs = readDocs s (fst n) (snd n)
       in mapFst (intersperse (fst docs)) (readDoc s (snd docs))
     23 -> mapFst reflow (str s at)
     24 ->
-      let
-        kind = num s at 1
-        k = signedNum s (snd kind) 2
+      let kind = num s at 1
+          k = signedNum s (snd kind) 2
       in mapFst (\d -> column (\c -> apply (fst kind) (fst k) d c)) (readDoc s (snd k))
     25 ->
-      let
-        kind = num s at 1
-        k = signedNum s (snd kind) 2
+      let kind = num s at 1
+          k = signedNum s (snd kind) 2
       in mapFst (\d -> nesting (\n -> apply (fst kind) (fst k) d n)) (readDoc s (snd k))
     26 -> mapFst asString (signedNum s at 2)
     27 -> mapFst Text (str s at)
     28 ->
-      let
-        indentBy = signedNum s at 1
-        count = num s (snd indentBy) 1
-        parts = times (fst count) (snd count) V.empty (\p acc -> readAffixesOnto s p acc)
+      let indentBy = signedNum s at 1
+          count = num s (snd indentBy) 1
+          parts = times (fst count) (snd count) V.empty (\p acc -> readAffixesOnto s p acc)
       in mapFst (\body -> format (fst indentBy) (block (fst parts) body)) (readDoc s (snd parts))
     29 ->
-      let
-        n = num s at 2
-        kind = num s (snd n) 1
-        k = signedNum s (snd kind) 2
+      let n = num s at 2
+          kind = num s (snd n) 1
+          k = signedNum s (snd kind) 2
       in readTwo s (snd k) (\d e ->
         nest (fst n) (group (append (nesting (\x -> apply (fst kind) (fst k) d x)) e)))
     k -> (leaf k, at)
@@ -198,15 +189,13 @@ runWidth
   -> Int
   -> ((Int, Result String (Vector (Chunk Int))), (Int, Result String (Vector (Chunk Int))), Int)
 runWidth s d i =
-  let
-    w = num s i 2
-    ok = flag s (snd w)
-    want =
-      if fst ok
-        then let
-          n = num s (snd ok) 2
-        in mapFst Ok (times (fst n) (snd n) V.empty (\at acc -> readChunkOnto s at acc))
-        else (Err "Document failed to render", snd ok)
+  let w = num s i 2
+      ok = flag s (snd w)
+      want =
+        if fst ok
+          then let n = num s (snd ok) 2
+               in mapFst Ok (times (fst n) (snd n) V.empty (\at acc -> readChunkOnto s at acc))
+          else (Err "Document failed to render", snd ok)
   in ((fst w, fst want), (fst w, renderChunks (fst w) d), snd want)
 
 -- The wanted and the got, as vectors of (width, result).
@@ -256,9 +245,8 @@ list =
 @test
 examples : () -> () ! Test
 examples u =
-  let
-    a = assertEq (render 80 list) (Ok "[ 1, 2, 3 ]") "fits"
-    b = assertEq (render 8 list) (Ok "[\n  1, 2, 3\n]") "broken"
+  let a = assertEq (render 80 list) (Ok "[ 1, 2, 3 ]") "fits"
+      b = assertEq (render 8 list) (Ok "[\n  1, 2, 3\n]") "broken"
   in assertEq (render 80 (append (text "a") (fail
      : Doc Int))) (Err "Document failed to render") "fails"
 
@@ -276,13 +264,12 @@ sexp e =
 @test
 readmeExample : () -> () ! Test
 readmeExample u =
-  let
-    square =
-      Sexp.List (V.fromList #[
-        Sexp.Atom "define",
-        Sexp.List (V.fromList #[Sexp.Atom "square", Sexp.Atom "x"]),
-        Sexp.List (V.fromList #[Sexp.Atom "*", Sexp.Atom "x", Sexp.Atom "x"])
-      ])
+  let square =
+        Sexp.List (V.fromList #[
+          Sexp.Atom "define",
+          Sexp.List (V.fromList #[Sexp.Atom "square", Sexp.Atom "x"]),
+          Sexp.List (V.fromList #[Sexp.Atom "*", Sexp.Atom "x", Sexp.Atom "x"])
+        ])
   in assertEq
     (V.map (\w -> render w (sexp square)) (V.fromList #[40, 20, 10]))
     (V.fromList #[
