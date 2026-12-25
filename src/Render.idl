@@ -160,8 +160,7 @@ closeLevels s =
 
 wrote : {a : Type} -> Int -> String -> Bool -> State a -> (Maybe Bool, State a)
 wrote len t fits s =
-  let
-    s1 = { (emit (Chunk.Write t) s) | sPos = s.sPos + len }
+  let s1 = { (emit (Chunk.Write t) s) | sPos = s.sPos + len }
   in (Just (fits and s1.sPos <= s1.sWidth), s1)
 
 -- Runs commands until the stack is down to `top` entries: the crate's
@@ -210,30 +209,27 @@ runCommand cmd fits s =
         RenderLen len t -> wrote len t fits s
         Text t -> wrote (stringByteLength t) t fits s
         Annotated ann inner ->
-          let
-            s1 =
-              emit
-                (Chunk.Push ann)
-                { s | sLevels = s.sSize :: s.sLevels, sLevelCount = s.sLevelCount + 1 }
+          let s1 =
+                emit
+                  (Chunk.Push ann)
+                  { s | sLevels = s.sSize :: s.sLevels, sLevelCount = s.sLevelCount + 1 }
           in runCommand (ind, mode, inner) fits s1
         Union l r ->
-          let
-            size = s.sSize
-            trial = push ind mode l { s | sOut = V.empty }
+          let size = s.sSize
+              trial = push ind mode l { s | sOut = V.empty }
           in case bestFrom size True trial of
             (Just True, s1) -> (Just fits, { s1 | sOut = V.append s.sOut s1.sOut })
             (_, s1) ->
-              let
-                kept = s1.sLevelCount - s.sLevelCount
-                back =
-                  {
-                    s1 | sPos = s.sPos,
-                      sOut = s.sOut,
-                      sStack = dropTop (s1.sSize - size) s1.sStack,
-                      sSize = min size s1.sSize,
-                      sLevels = dropTop kept s1.sLevels,
-                      sLevelCount = min s.sLevelCount s1.sLevelCount
-                    }
+              let kept = s1.sLevelCount - s.sLevelCount
+                  back =
+                    {
+                      s1 | sPos = s.sPos,
+                        sOut = s.sOut,
+                        sStack = dropTop (s1.sSize - size) s1.sStack,
+                        sSize = min size s1.sSize,
+                        sLevels = dropTop kept s1.sLevels,
+                        sLevelCount = min s.sLevelCount s1.sLevelCount
+                      }
               in runCommand (ind, mode, r) fits back
         Column f -> runCommand (ind, mode, f s.sPos) fits s
         Nesting f -> runCommand (ind, mode, f ind) fits s
@@ -261,17 +257,16 @@ merged chunks = V.foldl mergeOne V.empty chunks
 @pub
 renderChunks : {a : Type} -> Int -> Doc a -> Result String (Vector (Chunk a))
 renderChunks width d =
-  let
-    start =
-      State {
-        sPos = 0,
-        sWidth = width,
-        sStack = (0, Mode.Break, d) :: Nil,
-        sSize = 1,
-        sLevels = Nil,
-        sLevelCount = 0,
-        sOut = V.empty
-      }
+  let start =
+        State {
+          sPos = 0,
+          sWidth = width,
+          sStack = (0, Mode.Break, d) :: Nil,
+          sSize = 1,
+          sLevels = Nil,
+          sLevelCount = 0,
+          sOut = V.empty
+        }
   in case bestFrom 0 True start of
     (Just _, s) -> Ok (merged s.sOut)
     (Nothing, _) -> Err "Document failed to render"

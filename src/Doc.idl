@@ -167,8 +167,7 @@ intersperse docs sep =
 -- Unicode's `White_Space` property, as Rust's `char::is_whitespace` has it.
 isWhitespace : Char -> Bool
 isWhitespace c =
-  let
-    n = charCode c
+  let n = charCode c
   in (n >= 9 and n <= 13)
     or n == 32
     or n == 133
