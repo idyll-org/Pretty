@@ -64,7 +64,7 @@ layout indent b split =
             let d = append x.affixPrefix acc in group (if x.affixNest then nest indent d else d))
           body
           (V.reverse after)
-  in append first (group (append wrapped (suffixes before)))
+  in before |> suffixes |> append wrapped |> group |> append first
 
 -- One more layout to try, after those tried before it.
 orElse : {a : Type} -> Int -> BlockDoc a -> Maybe (Doc a) -> Int -> Maybe (Doc a)
