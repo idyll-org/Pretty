@@ -12,13 +12,8 @@
 --   render 80 list   -- Ok "[ 1, 2, 3 ]"
 --   render 8 list    -- Ok "[\n  1, 2, 3\n]"
 
-@pub
-use Pretty.Doc.*
-@pub
-use Pretty.Doc.Doc.*
-@pub
-use Pretty.Render (Chunk, render, renderChunks, printDoc)
-@pub
-use Pretty.Render.Chunk.*
-@pub
-use Pretty.Block.*
+@pub use Pretty.Doc.*
+@pub use Pretty.Doc.Doc.*
+@pub use Pretty.Render (Chunk, render, renderChunks, printDoc)
+@pub use Pretty.Render.Chunk.*
+@pub use Pretty.Block.*
