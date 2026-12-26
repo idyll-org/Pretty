@@ -42,8 +42,7 @@ sexp : Sexp -> Doc ()
 sexp s =
   case s of
     Sexp.Atom a -> text a
-    Sexp.List xs ->
-      append (text "(") (append (group (nest 1 (intersperse (V.map sexp xs) line))) (text ")"))
+    Sexp.List xs -> intersperse (V.map sexp xs) line |> nest 1 |> group |> parens
 
 square : Sexp
 square =
@@ -51,7 +50,7 @@ square =
     Sexp.Atom "define",
     Sexp.List (V.fromList #[Sexp.Atom "square", Sexp.Atom "x"]),
     Sexp.List (V.fromList #[Sexp.Atom "*", Sexp.Atom "x", Sexp.Atom "x"])
-    ])
+  ])
 
 shown : Vector (Result String String)
 shown = V.map (\w -> render w (sexp square)) (V.fromList #[40, 20, 10])
